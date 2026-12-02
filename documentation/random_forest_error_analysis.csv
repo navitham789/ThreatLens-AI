@@ -1,0 +1,34 @@
+Actual,Predicted,Count
+PortScan,BENIGN,303
+DoS Hulk,BENIGN,234
+BENIGN,PortScan,168
+Bot,BENIGN,85
+Web Attack - XSS,Web Attack - Brute Force,84
+BENIGN,DoS Hulk,79
+Web Attack - Brute Force,Web Attack - XSS,44
+BENIGN,Bot,43
+DDoS,BENIGN,9
+DoS Slowhttptest,BENIGN,8
+Web Attack - XSS,BENIGN,8
+BENIGN,DoS Slowhttptest,7
+PortScan,DoS Hulk,7
+Web Attack - Brute Force,BENIGN,7
+DoS Hulk,DoS GoldenEye,4
+DoS slowloris,DoS Slowhttptest,4
+BENIGN,DDoS,3
+BENIGN,DoS GoldenEye,3
+BENIGN,DoS slowloris,3
+DoS GoldenEye,BENIGN,3
+DoS GoldenEye,DoS Hulk,3
+DoS Hulk,PortScan,3
+Infiltration,BENIGN,3
+DoS Slowhttptest,DoS slowloris,2
+SSH-Patator,BENIGN,2
+Web Attack - SQL Injection,BENIGN,2
+BENIGN,Web Attack - Brute Force,1
+BENIGN,Web Attack - SQL Injection,1
+DoS GoldenEye,DoS Slowhttptest,1
+DoS slowloris,BENIGN,1
+FTP-Patator,Web Attack - XSS,1
+PortScan,Web Attack - Brute Force,1
+Web Attack - SQL Injection,DoS Hulk,1
