@@ -2,7 +2,9 @@
 import { useEffect, useState } from 'react'
 import './App.css'
 
-const API = 'http://127.0.0.1:8000'
+// Local development uses localhost.
+// Deployment uses the VITE_API_URL environment variable.
+const API = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000'
 
 function App() {
   const [page, setPage] = useState('Overview')
@@ -81,7 +83,6 @@ function App() {
 
       setDetectionResult(data.detections[0])
       await loadDashboard()
-
     } catch (err) {
       setDetectionError(
         err instanceof SyntaxError
@@ -92,7 +93,6 @@ function App() {
       setDetecting(false)
     }
   }
-
 
   useEffect(() => {
     loadDashboard()
@@ -185,30 +185,10 @@ function App() {
                 </div>
 
                 <div className="stats-grid">
-                  <StatCard
-                    label="TOTAL RECORDS"
-                    value={stats?.total_records ?? 0}
-                    icon="▤"
-                    color="blue"
-                  />
-                  <StatCard
-                    label="ATTACKS DETECTED"
-                    value={stats?.attack_detected ?? 0}
-                    icon="⚠"
-                    color="red"
-                  />
-                  <StatCard
-                    label="ANOMALY REVIEWS"
-                    value={stats?.anomaly_review ?? 0}
-                    icon="⌁"
-                    color="orange"
-                  />
-                  <StatCard
-                    label="BENIGN TRAFFIC"
-                    value={stats?.benign ?? 0}
-                    icon="✓"
-                    color="green"
-                  />
+                  <StatCard label="TOTAL RECORDS" value={stats?.total_records ?? 0} icon="▤" color="blue" />
+                  <StatCard label="ATTACKS DETECTED" value={stats?.attack_detected ?? 0} icon="⚠" color="red" />
+                  <StatCard label="ANOMALY REVIEWS" value={stats?.anomaly_review ?? 0} icon="⌁" color="orange" />
+                  <StatCard label="BENIGN TRAFFIC" value={stats?.benign ?? 0} icon="✓" color="green" />
                 </div>
 
                 <div className="content-grid">
@@ -235,10 +215,7 @@ function App() {
                             <strong>{value}</strong>
                           </div>
                           <div className="progress-track">
-                            <div
-                              className={`progress-fill ${color}`}
-                              style={{ width: `${percent}%` }}
-                            />
+                            <div className={`progress-fill ${color}`} style={{ width: `${percent}%` }} />
                           </div>
                         </div>
                       )
@@ -289,7 +266,6 @@ function App() {
                       View all →
                     </button>
                   </div>
-
                   <AlertTable alerts={alerts.slice(0, 5)} />
                 </div>
               </section>
@@ -310,139 +286,111 @@ function App() {
               </section>
             )}
 
-            
-{page === 'AI Detection' && (
-  <section className="dashboard-page">
-    <div className="welcome-row">
-      <div>
-        <h2>AI Network Traffic Detection</h2>
-        <p>Submit 70 network traffic features for ML analysis.</p>
-      </div>
-      <span className="data-label">LIVE ML PREDICTION</span>
-    </div>
+            {page === 'AI Detection' && (
+              <section className="dashboard-page">
+                <div className="welcome-row">
+                  <div>
+                    <h2>AI Network Traffic Detection</h2>
+                    <p>Submit 70 network traffic features for ML analysis.</p>
+                  </div>
+                  <span className="data-label">LIVE ML PREDICTION</span>
+                </div>
 
-    <div className="panel">
-      <h3>Network Traffic JSON Input</h3>
-      <p className="panel-description">
-        Enter one traffic record as a JSON object containing all 70 features.
-      </p>
+                <div className="panel">
+                  <h3>Network Traffic JSON Input</h3>
+                  <p className="panel-description">
+                    Enter one traffic record as a JSON object containing all 70 features.
+                  </p>
 
-      <textarea
-        className="traffic-input"
-        value={trafficJson}
-        onChange={(e) => setTrafficJson(e.target.value)}
-        placeholder={'{\n  "feature_name": 0.0\n}'}
-        rows={12}
-        spellCheck={false}
-      />
+                  <textarea
+                    className="traffic-input"
+                    value={trafficJson}
+                    onChange={(e) => setTrafficJson(e.target.value)}
+                    placeholder={'{\n  "feature_name": 0.0\n}'}
+                    rows={12}
+                    spellCheck={false}
+                  />
 
-      {detectionError && (
-        <div className="error-banner">{detectionError}</div>
-      )}
+                  {detectionError && (
+                    <div className="error-banner">{detectionError}</div>
+                  )}
 
-      <button
-        className="detect-button"
-        onClick={runDetection}
-        disabled={detecting || !trafficJson.trim()}
-      >
-        {detecting ? 'Analysing Traffic...' : 'Run AI Detection'}
-      </button>
-    </div>
+                  <button
+                    className="detect-button"
+                    onClick={runDetection}
+                    disabled={detecting || !trafficJson.trim()}
+                  >
+                    {detecting ? 'Analysing Traffic...' : 'Run AI Detection'}
+                  </button>
+                </div>
 
-    {detectionResult && (
-      <div className="panel">
-        <h3>Detection Result</h3>
-        <div className="result-details">
-          <p>Status: <strong>{detectionResult.detection.status}</strong></p>
-          <p>Attack Type: <strong>{detectionResult.detection.attack_type}</strong></p>
-          <p>RF Prediction: <strong>{detectionResult.detection.random_forest_prediction}</strong></p>
-          <p>RF Attack Probability: <strong>{(detectionResult.detection.random_forest_attack_probability * 100).toFixed(2)}%</strong></p>
-          <p>Isolation Forest Anomaly: <strong>{String(detectionResult.detection.isolation_forest_anomaly)}</strong></p>
-          <p>Reason: {detectionResult.detection.reason}</p>
-          <p>Database ID: #{detectionResult.detection_id}</p>
-        </div>
-      </div>
-    )}
-  </section>
-)}
+                {detectionResult && (
+                  <div className="panel">
+                    <h3>Detection Result</h3>
+                    <div className="result-details">
+                      <p>Status: <strong>{detectionResult.detection.status}</strong></p>
+                      <p>Attack Type: <strong>{detectionResult.detection.attack_type}</strong></p>
+                      <p>RF Prediction: <strong>{detectionResult.detection.random_forest_prediction}</strong></p>
+                      <p>RF Attack Probability: <strong>{(detectionResult.detection.random_forest_attack_probability * 100).toFixed(2)}%</strong></p>
+                      <p>Isolation Forest Anomaly: <strong>{String(detectionResult.detection.isolation_forest_anomaly)}</strong></p>
+                      <p>Reason: {detectionResult.detection.reason}</p>
+                      <p>Database ID: #{detectionResult.detection_id}</p>
+                    </div>
+                  </div>
+                )}
+              </section>
+            )}
 
+            {page === 'Analytics' && (
+              <section className="dashboard-page">
+                <div className="welcome-row">
+                  <div>
+                    <h2>Traffic Analytics</h2>
+                    <p>Statistics calculated from recorded detection results.</p>
+                  </div>
+                  <span className="data-label">LIVE DATABASE ANALYTICS</span>
+                </div>
 
-            
-{page === 'Analytics' && (
-  <section className="dashboard-page">
-    <div className="welcome-row">
-      <div>
-        <h2>Traffic Analytics</h2>
-        <p>Statistics calculated from recorded detection results.</p>
-      </div>
-      <span className="data-label">LIVE DATABASE ANALYTICS</span>
-    </div>
+                <div className="stats-grid">
+                  <StatCard label="TOTAL RECORDS" value={stats?.total_records ?? 0} icon="▤" color="blue" />
+                  <StatCard label="ATTACKS" value={stats?.attack_detected ?? 0} icon="⚠" color="red" />
+                  <StatCard label="ANOMALIES" value={stats?.anomaly_review ?? 0} icon="⌁" color="orange" />
+                  <StatCard label="BENIGN" value={stats?.benign ?? 0} icon="✓" color="green" />
+                </div>
 
-    <div className="stats-grid">
-      <StatCard
-        label="TOTAL RECORDS"
-        value={stats?.total_records ?? 0}
-        icon="▤"
-        color="blue"
-      />
-      <StatCard
-        label="ATTACKS"
-        value={stats?.attack_detected ?? 0}
-        icon="⚠"
-        color="red"
-      />
-      <StatCard
-        label="ANOMALIES"
-        value={stats?.anomaly_review ?? 0}
-        icon="⌁"
-        color="orange"
-      />
-      <StatCard
-        label="BENIGN"
-        value={stats?.benign ?? 0}
-        icon="✓"
-        color="green"
-      />
-    </div>
+                <div className="panel">
+                  <div className="panel-heading">
+                    <div>
+                      <h3>Attack Type Distribution</h3>
+                      <p>Attack classifications stored in the database</p>
+                    </div>
+                  </div>
 
-    <div className="panel">
-      <div className="panel-heading">
-        <div>
-          <h3>Attack Type Distribution</h3>
-          <p>Attack classifications stored in the database</p>
-        </div>
-      </div>
-
-      {!stats?.attack_types?.length ? (
-        <p className="empty-state">
-          No attack classifications recorded yet.
-        </p>
-      ) : (
-        stats.attack_types.map((item) => (
-          <div className="summary-item" key={item.attack_type}>
-            <div className="summary-label">
-              <span>{item.attack_type}</span>
-              <strong>{item.count}</strong>
-            </div>
-            <div className="progress-track">
-              <div
-                className="progress-fill red"
-                style={{
-                  width: `${
-                    stats.attack_detected
-                      ? (item.count / stats.attack_detected) * 100
-                      : 0
-                  }%`
-                }}
-              />
-            </div>
-          </div>
-        ))
-      )}
-    </div>
-  </section>
-)}
-
+                  {!stats?.attack_types?.length ? (
+                    <p className="empty-state">No attack classifications recorded yet.</p>
+                  ) : (
+                    stats.attack_types.map((item) => (
+                      <div className="summary-item" key={item.attack_type}>
+                        <div className="summary-label">
+                          <span>{item.attack_type}</span>
+                          <strong>{item.count}</strong>
+                        </div>
+                        <div className="progress-track">
+                          <div
+                            className="progress-fill red"
+                            style={{
+                              width: `${stats.attack_detected
+                                ? (item.count / stats.attack_detected) * 100
+                                : 0}%`
+                            }}
+                          />
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </section>
+            )}
           </>
         )}
 
@@ -486,11 +434,7 @@ function AlertTable({ alerts }) {
             <tr key={alert.id}>
               <td>#{alert.id}</td>
               <td className="attack-name">{alert.attack_type || 'Unknown'}</td>
-              <td>
-                <span className="alert-badge">
-                  {alert.status}
-                </span>
-              </td>
+              <td><span className="alert-badge">{alert.status}</span></td>
               <td>
                 {typeof alert.random_forest_attack_probability === 'number'
                   ? `${(alert.random_forest_attack_probability * 100).toFixed(1)}%`
