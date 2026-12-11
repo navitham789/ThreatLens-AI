@@ -1,4 +1,5 @@
 
+import os
 from contextlib import asynccontextmanager
 
 import pandas as pd
@@ -45,16 +46,39 @@ app = FastAPI(
     lifespan=lifespan
 )
 
+
 # ==========================================================
 # CORS CONFIGURATION
 # ==========================================================
 
+# Local frontend URLs are allowed during development.
+allowed_origins = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173"
+]
+
+# Add deployed frontend URLs through an environment variable.
+# Multiple origins can be separated by commas.
+# Example:
+# FRONTEND_ORIGINS=https://your-app.vercel.app,https://www.yourdomain.com
+
+configured_origins = os.getenv("FRONTEND_ORIGINS", "")
+
+if configured_origins:
+    extra_origins = [
+        origin.strip().rstrip("/")
+        for origin in configured_origins.split(",")
+        if origin.strip()
+    ]
+
+    allowed_origins.extend(extra_origins)
+
+# Remove duplicate origins.
+allowed_origins = list(dict.fromkeys(allowed_origins))
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://127.0.0.1:5173"
-    ],
+    allow_origins=allowed_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -132,7 +156,6 @@ def predict_traffic(request: PredictRequest):
 
     try:
 
-        # Normalize both request formats into a list.
         traffic_records = (
             [request.features]
             if request.features is not None
@@ -142,13 +165,10 @@ def predict_traffic(request: PredictRequest):
         if not traffic_records:
             raise ValueError("No traffic records provided.")
 
-        # Create DataFrame.
         traffic = pd.DataFrame(traffic_records)
 
-        # Run ML detection.
         results = app.state.detector.predict(traffic)
 
-        # Save each prediction separately.
         detections = []
 
         for _, row in results.iterrows():
