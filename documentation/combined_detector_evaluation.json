@@ -1,0 +1,193 @@
+{
+    "project": "ThreatLens AI",
+    "evaluation_dataset": "Original CICIDS2017 test dataset",
+    "total_records": 530739,
+    "evaluation_methods": {
+        "random_forest_only": {
+            "TN": 439470,
+            "FP": 308,
+            "FN": 665,
+            "TP": 90296,
+            "accuracy": 0.9981667071762204,
+            "precision": 0.9966005915853605,
+            "recall": 0.9926891744813712,
+            "f1_score": 0.9946410376449205,
+            "false_positive_rate": 0.0007003533601044164
+        },
+        "isolation_forest_only": {
+            "TN": 435276,
+            "FP": 4502,
+            "FN": 73304,
+            "TP": 17657,
+            "accuracy": 0.8534006357173677,
+            "precision": 0.7968319870030236,
+            "recall": 0.1941161596728268,
+            "f1_score": 0.3121817538896747,
+            "false_positive_rate": 0.010236983205162606
+        },
+        "combined_suspicious_if_either_flags": {
+            "TN": 434968,
+            "FP": 4810,
+            "FN": 663,
+            "TP": 90298,
+            "accuracy": 0.9896879633869001,
+            "precision": 0.9494259158009841,
+            "recall": 0.99271116192654,
+            "f1_score": 0.9705861803954448,
+            "false_positive_rate": 0.010937336565267021
+        }
+    },
+    "class_statistics": [
+        {
+            "class": "BENIGN",
+            "support": 439778,
+            "rf_detected": 308,
+            "anomaly_flagged": 4502,
+            "combined_flagged": 4810,
+            "rf_detection_rate": 0.0007003533601044164,
+            "anomaly_detection_rate": 0.010236983205162606,
+            "combined_detection_rate": 0.010937336565267021
+        },
+        {
+            "class": "Bot",
+            "support": 378,
+            "rf_detected": 293,
+            "anomaly_flagged": 0,
+            "combined_flagged": 293,
+            "rf_detection_rate": 0.7751322751322751,
+            "anomaly_detection_rate": 0.0,
+            "combined_detection_rate": 0.7751322751322751
+        },
+        {
+            "class": "DDoS",
+            "support": 25705,
+            "rf_detected": 25696,
+            "anomaly_flagged": 1345,
+            "combined_flagged": 25696,
+            "rf_detection_rate": 0.9996498735654542,
+            "anomaly_detection_rate": 0.05232445049601245,
+            "combined_detection_rate": 0.9996498735654542
+        },
+        {
+            "class": "DoS GoldenEye",
+            "support": 2078,
+            "rf_detected": 2075,
+            "anomaly_flagged": 0,
+            "combined_flagged": 2075,
+            "rf_detection_rate": 0.9985563041385948,
+            "anomaly_detection_rate": 0.0,
+            "combined_detection_rate": 0.9985563041385948
+        },
+        {
+            "class": "DoS Hulk",
+            "support": 35028,
+            "rf_detected": 34794,
+            "anomaly_flagged": 16089,
+            "combined_flagged": 34794,
+            "rf_detection_rate": 0.9933196300102775,
+            "anomaly_detection_rate": 0.4593182596779719,
+            "combined_detection_rate": 0.9933196300102775
+        },
+        {
+            "class": "DoS Slowhttptest",
+            "support": 1016,
+            "rf_detected": 1008,
+            "anomaly_flagged": 0,
+            "combined_flagged": 1008,
+            "rf_detection_rate": 0.9921259842519685,
+            "anomaly_detection_rate": 0.0,
+            "combined_detection_rate": 0.9921259842519685
+        },
+        {
+            "class": "DoS slowloris",
+            "support": 1095,
+            "rf_detected": 1094,
+            "anomaly_flagged": 215,
+            "combined_flagged": 1094,
+            "rf_detection_rate": 0.9990867579908675,
+            "anomaly_detection_rate": 0.1963470319634703,
+            "combined_detection_rate": 0.9990867579908675
+        },
+        {
+            "class": "FTP-Patator",
+            "support": 1255,
+            "rf_detected": 1255,
+            "anomaly_flagged": 0,
+            "combined_flagged": 1255,
+            "rf_detection_rate": 1.0,
+            "anomaly_detection_rate": 0.0,
+            "combined_detection_rate": 1.0
+        },
+        {
+            "class": "Heartbleed",
+            "support": 1,
+            "rf_detected": 1,
+            "anomaly_flagged": 1,
+            "combined_flagged": 1,
+            "rf_detection_rate": 1.0,
+            "anomaly_detection_rate": 1.0,
+            "combined_detection_rate": 1.0
+        },
+        {
+            "class": "Infiltration",
+            "support": 10,
+            "rf_detected": 7,
+            "anomaly_flagged": 5,
+            "combined_flagged": 9,
+            "rf_detection_rate": 0.7,
+            "anomaly_detection_rate": 0.5,
+            "combined_detection_rate": 0.9
+        },
+        {
+            "class": "PortScan",
+            "support": 23232,
+            "rf_detected": 22929,
+            "anomaly_flagged": 2,
+            "combined_flagged": 22929,
+            "rf_detection_rate": 0.9869576446280992,
+            "anomaly_detection_rate": 8.608815426997245e-05,
+            "combined_detection_rate": 0.9869576446280992
+        },
+        {
+            "class": "SSH-Patator",
+            "support": 734,
+            "rf_detected": 732,
+            "anomaly_flagged": 0,
+            "combined_flagged": 732,
+            "rf_detection_rate": 0.997275204359673,
+            "anomaly_detection_rate": 0.0,
+            "combined_detection_rate": 0.997275204359673
+        },
+        {
+            "class": "Web Attack - Brute Force",
+            "support": 298,
+            "rf_detected": 291,
+            "anomaly_flagged": 0,
+            "combined_flagged": 291,
+            "rf_detection_rate": 0.9765100671140939,
+            "anomaly_detection_rate": 0.0,
+            "combined_detection_rate": 0.9765100671140939
+        },
+        {
+            "class": "Web Attack - SQL Injection",
+            "support": 3,
+            "rf_detected": 1,
+            "anomaly_flagged": 0,
+            "combined_flagged": 1,
+            "rf_detection_rate": 0.3333333333333333,
+            "anomaly_detection_rate": 0.0,
+            "combined_detection_rate": 0.3333333333333333
+        },
+        {
+            "class": "Web Attack - XSS",
+            "support": 128,
+            "rf_detected": 120,
+            "anomaly_flagged": 0,
+            "combined_flagged": 120,
+            "rf_detection_rate": 0.9375,
+            "anomaly_detection_rate": 0.0,
+            "combined_detection_rate": 0.9375
+        }
+    ],
+    "interpretation": "Combined suspicious status means either model flagged the record. It does not mean every flagged record is a confirmed attack."
+}

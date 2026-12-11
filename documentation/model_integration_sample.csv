@@ -1,0 +1,11 @@
+status,attack_type,random_forest_prediction,random_forest_attack_probability,isolation_forest_anomaly,isolation_forest_anomaly_score,reason
+BENIGN,BENIGN,BENIGN,0.0,False,-0.28738221196322566,No threat detected by either model.
+BENIGN,BENIGN,BENIGN,0.0,False,-0.28930663308992194,No threat detected by either model.
+BENIGN,BENIGN,BENIGN,0.0,False,-0.3037992989532122,No threat detected by either model.
+BENIGN,BENIGN,BENIGN,0.0,False,-0.2868353889581006,No threat detected by either model.
+BENIGN,BENIGN,BENIGN,0.0,False,-0.25481812876033133,No threat detected by either model.
+BENIGN,BENIGN,BENIGN,0.0,False,-0.2909308270803271,No threat detected by either model.
+BENIGN,BENIGN,BENIGN,0.0,False,-0.2547706253411547,No threat detected by either model.
+BENIGN,BENIGN,BENIGN,0.0,False,-0.3081564843533666,No threat detected by either model.
+BENIGN,BENIGN,BENIGN,0.0,False,-0.2863998535853372,No threat detected by either model.
+BENIGN,BENIGN,BENIGN,0.0,False,-0.293896090789194,No threat detected by either model.

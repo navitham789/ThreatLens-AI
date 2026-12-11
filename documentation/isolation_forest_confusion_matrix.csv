@@ -1,0 +1,3 @@
+,Predicted NORMAL,Predicted ANOMALY
+Actual BENIGN,435476,4302
+Actual ATTACK,74701,16260

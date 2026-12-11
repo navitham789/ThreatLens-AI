@@ -1,0 +1,102 @@
+{
+    "model": "Isolation Forest",
+    "training_method": "BENIGN-only unsupervised training",
+    "training_benign_records_available": 1760190,
+    "training_sample_size": 100000,
+    "number_of_features": 70,
+    "n_estimators": 200,
+    "max_samples": 512,
+    "contamination": 0.01,
+    "training_time_seconds": 2.15,
+    "test_records": 530739,
+    "confusion_matrix": {
+        "true_negatives": 435476,
+        "false_positives": 4302,
+        "false_negatives": 74701,
+        "true_positives": 16260
+    },
+    "metrics": {
+        "accuracy": 0.851145,
+        "attack_precision": 0.790779,
+        "attack_recall": 0.178758,
+        "attack_f1_score": 0.291599,
+        "benign_false_positive_rate": 0.009782
+    },
+    "per_class_detection": {
+        "BENIGN": {
+            "test_records": 439778,
+            "detected_as_anomaly": 4302,
+            "detection_rate": 0.009782
+        },
+        "Bot": {
+            "test_records": 378,
+            "detected_as_anomaly": 0,
+            "detection_rate": 0.0
+        },
+        "DDoS": {
+            "test_records": 25705,
+            "detected_as_anomaly": 1227,
+            "detection_rate": 0.047734
+        },
+        "DoS GoldenEye": {
+            "test_records": 2078,
+            "detected_as_anomaly": 0,
+            "detection_rate": 0.0
+        },
+        "DoS Hulk": {
+            "test_records": 35028,
+            "detected_as_anomaly": 14810,
+            "detection_rate": 0.422805
+        },
+        "DoS Slowhttptest": {
+            "test_records": 1016,
+            "detected_as_anomaly": 0,
+            "detection_rate": 0.0
+        },
+        "DoS slowloris": {
+            "test_records": 1095,
+            "detected_as_anomaly": 215,
+            "detection_rate": 0.196347
+        },
+        "FTP-Patator": {
+            "test_records": 1255,
+            "detected_as_anomaly": 0,
+            "detection_rate": 0.0
+        },
+        "Heartbleed": {
+            "test_records": 1,
+            "detected_as_anomaly": 1,
+            "detection_rate": 1.0
+        },
+        "Infiltration": {
+            "test_records": 10,
+            "detected_as_anomaly": 5,
+            "detection_rate": 0.5
+        },
+        "PortScan": {
+            "test_records": 23232,
+            "detected_as_anomaly": 2,
+            "detection_rate": 8.6e-05
+        },
+        "SSH-Patator": {
+            "test_records": 734,
+            "detected_as_anomaly": 0,
+            "detection_rate": 0.0
+        },
+        "Web Attack - Brute Force": {
+            "test_records": 298,
+            "detected_as_anomaly": 0,
+            "detection_rate": 0.0
+        },
+        "Web Attack - SQL Injection": {
+            "test_records": 3,
+            "detected_as_anomaly": 0,
+            "detection_rate": 0.0
+        },
+        "Web Attack - XSS": {
+            "test_records": 128,
+            "detected_as_anomaly": 0,
+            "detection_rate": 0.0
+        }
+    }
+}

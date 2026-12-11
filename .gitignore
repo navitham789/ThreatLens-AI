@@ -1,9 +1,39 @@
+# Python
 venv/
+.venv/
 __pycache__/
 *.pyc
+
+# Environment and secrets
 .env
+.env.*
+
+# Frontend
 node_modules/
 dist/
+
+# Datasets
 dataset/raw/
 dataset/processed/
+
+# Trained models (review before uploading)
+# Ignore all model files by default
 *.pkl
+
+# Include deployment-ready compressed models
+!ml_models/saved_models/random_forest_model_compressed.pkl
+!ml_models/saved_models/isolation_forest_model.pkl
+!ml_models/saved_models/label_encoder.pkl
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Network captures
+*.pcap
+*.pcapng
+
+# Runtime logs
+logs/
+*.log

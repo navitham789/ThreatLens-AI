@@ -1,0 +1,178 @@
+{
+    "model": "IsolationForest",
+    "evaluation_dataset": "Original untouched test dataset",
+    "test_records": 530739,
+    "feature_count": 70,
+    "selected_decision_function_threshold": 0.0016882175825861934,
+    "default_threshold_metrics": {
+        "TN": 435476,
+        "FP": 4302,
+        "FN": 74701,
+        "TP": 16260,
+        "accuracy": 0.8511452898694085,
+        "precision": 0.7907791070907499,
+        "recall": 0.178757929222414,
+        "f1_score": 0.2915990423500085,
+        "false_positive_rate": 0.009782208296003892
+    },
+    "calibrated_threshold_metrics": {
+        "TN": 435276,
+        "FP": 4502,
+        "FN": 73304,
+        "TP": 17657,
+        "accuracy": 0.8534006357173677,
+        "precision": 0.7968319870030236,
+        "recall": 0.1941161596728268,
+        "f1_score": 0.3121817538896747,
+        "false_positive_rate": 0.010236983205162606
+    },
+    "per_class_detection": [
+        {
+            "class": "BENIGN",
+            "support": 439778,
+            "detected_as_anomaly": 4502,
+            "missed": 435276,
+            "detection_rate": 0.010236983205162606,
+            "mean_anomaly_score": -0.2703826257948412
+        },
+        {
+            "class": "Bot",
+            "support": 378,
+            "detected_as_anomaly": 0,
+            "missed": 378,
+            "detection_rate": 0.0,
+            "mean_anomaly_score": -0.28387601043756555
+        },
+        {
+            "class": "DDoS",
+            "support": 25705,
+            "detected_as_anomaly": 1345,
+            "missed": 24360,
+            "detection_rate": 0.05232445049601245,
+            "mean_anomaly_score": -0.16962077111947316
+        },
+        {
+            "class": "DoS GoldenEye",
+            "support": 2078,
+            "detected_as_anomaly": 0,
+            "missed": 2078,
+            "detection_rate": 0.0,
+            "mean_anomaly_score": -0.1510101035059968
+        },
+        {
+            "class": "DoS Hulk",
+            "support": 35028,
+            "detected_as_anomaly": 16089,
+            "missed": 18939,
+            "detection_rate": 0.4593182596779719,
+            "mean_anomaly_score": -0.04236441460442456
+        },
+        {
+            "class": "DoS Slowhttptest",
+            "support": 1016,
+            "detected_as_anomaly": 0,
+            "missed": 1016,
+            "detection_rate": 0.0,
+            "mean_anomaly_score": -0.1157408580909633
+        },
+        {
+            "class": "DoS slowloris",
+            "support": 1095,
+            "detected_as_anomaly": 215,
+            "missed": 880,
+            "detection_rate": 0.1963470319634703,
+            "mean_anomaly_score": -0.12689318197961155
+        },
+        {
+            "class": "FTP-Patator",
+            "support": 1255,
+            "detected_as_anomaly": 0,
+            "missed": 1255,
+            "detection_rate": 0.0,
+            "mean_anomaly_score": -0.27045809875199406
+        },
+        {
+            "class": "Heartbleed",
+            "support": 1,
+            "detected_as_anomaly": 1,
+            "missed": 0,
+            "detection_rate": 1.0,
+            "mean_anomaly_score": 0.10715215626337027
+        },
+        {
+            "class": "Infiltration",
+            "support": 10,
+            "detected_as_anomaly": 5,
+            "missed": 5,
+            "detection_rate": 0.5,
+            "mean_anomaly_score": -0.026013542496852914
+        },
+        {
+            "class": "PortScan",
+            "support": 23232,
+            "detected_as_anomaly": 2,
+            "missed": 23230,
+            "detection_rate": 8.608815426997245e-05,
+            "mean_anomaly_score": -0.28908958641291543
+        },
+        {
+            "class": "SSH-Patator",
+            "support": 734,
+            "detected_as_anomaly": 0,
+            "missed": 734,
+            "detection_rate": 0.0,
+            "mean_anomaly_score": -0.23990231246092972
+        },
+        {
+            "class": "Web Attack - Brute Force",
+            "support": 298,
+            "detected_as_anomaly": 0,
+            "missed": 298,
+            "detection_rate": 0.0,
+            "mean_anomaly_score": -0.2648877814458797
+        },
+        {
+            "class": "Web Attack - SQL Injection",
+            "support": 3,
+            "detected_as_anomaly": 0,
+            "missed": 3,
+            "detection_rate": 0.0,
+            "mean_anomaly_score": -0.2615293916949118
+        },
+        {
+            "class": "Web Attack - XSS",
+            "support": 128,
+            "detected_as_anomaly": 0,
+            "missed": 128,
+            "detection_rate": 0.0,
+            "mean_anomaly_score": -0.270657613050851
+        }
+    ],
+    "classification_report": {
+        "BENIGN": {
+            "precision": 0.855865350583979,
+            "recall": 0.9897630167948374,
+            "f1-score": 0.9179571427667611,
+            "support": 439778.0
+        },
+        "ATTACK": {
+            "precision": 0.7968319870030236,
+            "recall": 0.1941161596728268,
+            "f1-score": 0.3121817538896747,
+            "support": 90961.0
+        },
+        "accuracy": 0.8534006357173677,
+        "macro avg": {
+            "precision": 0.8263486687935013,
+            "recall": 0.5919395882338321,
+            "f1-score": 0.6150694483282179,
+            "support": 530739.0
+        },
+        "weighted avg": {
+            "precision": 0.845747884589041,
+            "recall": 0.8534006357173677,
+            "f1-score": 0.814135989341728,
+            "support": 530739.0
+        }
+    }
+}

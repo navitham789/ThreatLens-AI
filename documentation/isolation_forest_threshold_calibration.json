@@ -1,0 +1,34 @@
+{
+    "model": "IsolationForest",
+    "validation_records": 424743,
+    "feature_count": 70,
+    "benign_records": 352246,
+    "attack_records": 72497,
+    "maximum_allowed_false_positive_rate": 0.01,
+    "default_threshold": 0.0,
+    "selected_anomaly_score_threshold": -0.0016882175825861934,
+    "selected_decision_function_threshold": 0.0016882175825861934,
+    "default_metrics": {
+        "TN": 348874,
+        "FP": 3372,
+        "FN": 59347,
+        "TP": 13150,
+        "accuracy": 0.8523365894199552,
+        "precision": 0.7959084856554897,
+        "recall": 0.18138681600617956,
+        "f1_score": 0.2954425459733315,
+        "false_positive_rate": 0.009572855334056314
+    },
+    "calibrated_metrics": {
+        "TN": 348724,
+        "FP": 3522,
+        "FN": 58285,
+        "TP": 14212,
+        "accuracy": 0.8544837701857358,
+        "precision": 0.8013984436675313,
+        "recall": 0.19603569802888396,
+        "f1_score": 0.3150136870920194,
+        "false_positive_rate": 0.009998694094468071
+    },
+    "threshold_selection": "Maximum F1 among thresholds with validation FPR <= 1%"
+}
