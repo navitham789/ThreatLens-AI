@@ -1,0 +1,5 @@
+
+-r requirements.txt
+requests==2.34.2
+scapy==2.8.0
+cicflowmeter==0.4.2
