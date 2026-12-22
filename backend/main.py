@@ -18,6 +18,7 @@ from backend.database import (
     check_database_connection
 )
 
+
 # ==========================================================
 # THREATLENS AI - FASTAPI BACKEND
 # ==========================================================
@@ -51,13 +52,18 @@ app = FastAPI(
 # CORS CONFIGURATION
 # ==========================================================
 
-# Local frontend URLs are allowed during development.
-allowed_origins = [
-    "http://localhost:5173",
-    "http://127.0.0.1:5173"
-]
+APP_ENV = os.getenv("APP_ENV", "development").lower()
 
-# Add deployed frontend URLs through an environment variable.
+allowed_origins = []
+
+# Allow localhost only during development.
+if APP_ENV != "production":
+    allowed_origins.extend([
+        "http://localhost:5173",
+        "http://127.0.0.1:5173"
+    ])
+
+# Add authorised frontend URLs through environment variables.
 # Multiple origins can be separated by commas.
 # Example:
 # FRONTEND_ORIGINS=https://your-app.vercel.app,https://www.yourdomain.com
@@ -131,6 +137,7 @@ def home():
 # ==========================================================
 # HEALTH CHECK
 # ==========================================================
+
 @app.get("/health")
 def health_check():
 
@@ -153,6 +160,7 @@ def health_check():
         ),
         "healthy": detector_loaded and database_connected
     }
+
 
 # ==========================================================
 # NETWORK TRAFFIC PREDICTION
