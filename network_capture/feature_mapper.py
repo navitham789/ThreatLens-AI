@@ -1,5 +1,6 @@
 
 from pathlib import Path
+from functools import lru_cache
 
 import joblib
 import numpy as np
@@ -90,6 +91,7 @@ FEATURE_MAP = {
 }
 
 
+@lru_cache(maxsize=1)
 def get_model_features():
 
     if not MODEL_PATH.exists():
@@ -99,7 +101,13 @@ def get_model_features():
 
     model = joblib.load(MODEL_PATH)
 
-    return list(model.feature_names_in_)
+    if not hasattr(model, "feature_names_in_"):
+        raise AttributeError(
+            "Random Forest model does not contain feature_names_in_."
+        )
+
+    # Cache feature names after the first model load.
+    return tuple(model.feature_names_in_)
 
 
 def map_flow_features(flow_data, cwr_flag_count):

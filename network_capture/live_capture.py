@@ -21,6 +21,7 @@ API_URL = os.getenv(
 )
 
 GC_INTERVAL = 1.0
+API_TIMEOUT = (3, 5)
 
 
 class ThreatLensFlowSession(FlowSession):
@@ -34,10 +35,7 @@ class ThreatLensFlowSession(FlowSession):
             output=api_url
         )
 
-        # Disable CICFlowMeter's default HTTP writer.
-        # ThreatLens sends only mapped model features.
         self.output_writer = None
-
         self.logger = get_logger(False)
         self._lock = threading.Lock()
 
@@ -50,7 +48,6 @@ class ThreatLensFlowSession(FlowSession):
         try:
             raw_features = flow.get_data()
 
-            # Calculate TCP CWR flag separately.
             cwr_count = sum(
                 1
                 for packet, direction in flow.packets
@@ -58,7 +55,6 @@ class ThreatLensFlowSession(FlowSession):
                 and bool(int(packet[TCP].flags) & 0x80)
             )
 
-            # Map raw CICFlowMeter fields to model features.
             mapped = map_flow_features(
                 raw_features,
                 cwr_count
@@ -69,20 +65,16 @@ class ThreatLensFlowSession(FlowSession):
                 for key, value in mapped.iloc[0].items()
             }
 
-            # Send traffic features to FastAPI.
             response = requests.post(
                 self.api_url,
                 json={"features": features},
-                timeout=15
+                timeout=API_TIMEOUT
             )
 
             response.raise_for_status()
 
             payload = response.json()
-
             detection_record = payload["detections"][0]
-
-            # Prediction fields are nested inside detection.
             result = detection_record["detection"]
 
             detection_id = detection_record.get("detection_id")
@@ -115,12 +107,19 @@ class ThreatLensFlowSession(FlowSession):
                 "RF Prediction:",
                 result.get("random_forest_prediction")
             )
+
             print(
                 "IF Anomaly   :",
                 result.get("isolation_forest_anomaly")
             )
+
             print("Reason       :", result.get("reason"))
             print("=" * 55)
+
+        except KeyboardInterrupt:
+
+            self.failed_count += 1
+            print("\n[FLOW INTERRUPTED] Current flow skipped during shutdown.")
 
         except Exception as error:
 
@@ -164,8 +163,16 @@ class ThreatLensFlowSession(FlowSession):
             remaining = list(self.flows.values())
             self.flows.clear()
 
-        for flow in remaining:
+        total = len(remaining)
+
+        print(f"\n[FLUSH] Processing {total} remaining flows...")
+
+        for index, flow in enumerate(remaining, start=1):
+
+            print(f"[FLUSH] Flow {index}/{total}")
             self.analyse_flow(flow)
+
+        print("[FLUSH] Pending flow processing completed.")
 
 
 def start_periodic_gc(session):
@@ -224,6 +231,8 @@ def main():
         store=False
     )
 
+    started = False
+
     print("\n" + "=" * 55)
     print("THREATLENS AI - LIVE NETWORK MONITOR")
     print("=" * 55)
@@ -235,17 +244,17 @@ def main():
     try:
 
         sniffer.start()
+        started = True
 
         print("[ACTIVE] Network monitoring started.")
+        print("[INFO] Press Ctrl+C to stop monitoring safely.")
 
-        sniffer.join()
+        while sniffer.running:
+            time.sleep(0.5)
 
     except KeyboardInterrupt:
 
-        print("\n[STOPPING] Stopping capture...")
-
-        if sniffer.running:
-            sniffer.stop()
+        print("\n[STOPPING] Shutdown requested by user...")
 
     except Exception as error:
 
@@ -253,15 +262,37 @@ def main():
 
     finally:
 
+        print("\n[CLEANUP] Stopping packet capture...")
+
+        # Stop packet capture first.
+        if started:
+
+            try:
+                if sniffer.running:
+                    sniffer.stop(join=False)
+
+                sniffer.join()
+
+                print("[CLEANUP] Packet capture stopped.")
+
+            except Exception as error:
+                print("[SNIFFER CLEANUP ERROR]", repr(error))
+
+        # Stop garbage collection and wait for its current
+        # API request to finish or time out.
+        print("[CLEANUP] Stopping background GC...")
+
         stop_event.set()
-        gc_thread.join(timeout=3)
+        gc_thread.join()
 
-        if sniffer.running:
-            sniffer.stop()
+        print("[CLEANUP] Background GC stopped.")
 
-        sniffer.join()
+        # Process remaining flows after background GC stops.
+        try:
+            session.flush_flows()
 
-        session.flush_flows()
+        except Exception as error:
+            print("[FLOW FLUSH ERROR]", repr(error))
 
         print("\n" + "=" * 55)
         print("THREATLENS AI - CAPTURE SUMMARY")

@@ -14,9 +14,9 @@ from backend.database import (
     initialize_database,
     save_detection,
     get_alerts,
-    get_statistics
+    get_statistics,
+    check_database_connection
 )
-
 
 # ==========================================================
 # THREATLENS AI - FASTAPI BACKEND
@@ -131,21 +131,28 @@ def home():
 # ==========================================================
 # HEALTH CHECK
 # ==========================================================
-
 @app.get("/health")
 def health_check():
 
-    detector_loaded = hasattr(app.state, "detector")
+    detector = getattr(app.state, "detector", None)
+
+    detector_loaded = (
+        detector is not None
+        and detector.is_ready
+    )
+
+    database_connected = check_database_connection()
 
     return {
         "backend": "online",
-        "database": "initialized",
-        "ml_models": (
-            "loaded" if detector_loaded else "not loaded"
+        "database": (
+            "connected" if database_connected else "disconnected"
         ),
-        "healthy": detector_loaded
+        "ml_models": (
+            "loaded" if detector_loaded else "not ready"
+        ),
+        "healthy": detector_loaded and database_connected
     }
-
 
 # ==========================================================
 # NETWORK TRAFFIC PREDICTION

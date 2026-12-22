@@ -1,55 +1,76 @@
 
-from pathlib import Path
+import os
 import sqlite3
+from pathlib import Path
 from datetime import datetime, timezone
 
+import psycopg
+from psycopg.rows import dict_row
+from dotenv import load_dotenv
+
 # ==========================================================
-# THREATLENS AI - DATABASE MANAGEMENT
+# THREATLENS AI - SQLITE + NEON POSTGRESQL
 # ==========================================================
 
 PROJECT_DIR = Path(__file__).resolve().parent.parent
-
 DATABASE_PATH = PROJECT_DIR / "backend" / "threatlens.db"
+
+load_dotenv(PROJECT_DIR / ".env")
+
+DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
+
+IS_POSTGRES = DATABASE_URL.startswith(
+    ("postgres://", "postgresql://")
+)
 
 
 def get_connection():
+    if IS_POSTGRES:
+        return psycopg.connect(
+            DATABASE_URL,
+            row_factory=dict_row,
+            connect_timeout=10
+        )
 
     DATABASE_PATH.parent.mkdir(parents=True, exist_ok=True)
 
     connection = sqlite3.connect(DATABASE_PATH)
     connection.row_factory = sqlite3.Row
-
     return connection
 
 
 def initialize_database():
-
     connection = get_connection()
 
     try:
-
-        connection.execute("""
-            CREATE TABLE IF NOT EXISTS detections (
-
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-
-                timestamp TEXT NOT NULL,
-
-                status TEXT NOT NULL,
-
-                attack_type TEXT NOT NULL,
-
-                random_forest_prediction TEXT NOT NULL,
-
-                random_forest_attack_probability REAL NOT NULL,
-
-                isolation_forest_anomaly INTEGER NOT NULL,
-
-                isolation_forest_anomaly_score REAL NOT NULL,
-
-                reason TEXT NOT NULL
-            )
-        """)
+        if IS_POSTGRES:
+            connection.execute("""
+                CREATE TABLE IF NOT EXISTS detections (
+                    id BIGSERIAL PRIMARY KEY,
+                    timestamp TEXT NOT NULL,
+                    status TEXT NOT NULL,
+                    attack_type TEXT NOT NULL,
+                    random_forest_prediction TEXT NOT NULL,
+                    random_forest_attack_probability DOUBLE PRECISION NOT NULL,
+                    isolation_forest_anomaly INTEGER NOT NULL,
+                    isolation_forest_anomaly_score DOUBLE PRECISION NOT NULL,
+                    reason TEXT NOT NULL
+                )
+            """)
+        else:
+            connection.execute("""
+                CREATE TABLE IF NOT EXISTS detections (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    timestamp TEXT NOT NULL,
+                    status TEXT NOT NULL,
+                    attack_type TEXT NOT NULL,
+                    random_forest_prediction TEXT NOT NULL,
+                    random_forest_attack_probability REAL NOT NULL,
+                    isolation_forest_anomaly INTEGER NOT NULL,
+                    isolation_forest_anomaly_score REAL NOT NULL,
+                    reason TEXT NOT NULL
+                )
+            """)
 
         connection.execute("""
             CREATE INDEX IF NOT EXISTS idx_detection_status
@@ -62,22 +83,26 @@ def initialize_database():
         """)
 
         connection.commit()
-
         print("ThreatLens AI database initialized.")
 
     finally:
         connection.close()
 
 
-def save_detection(result):
+def execute(connection, query, params=()):
+    if IS_POSTGRES:
+        query = query.replace("?", "%s")
 
+    return connection.execute(query, params)
+
+
+def save_detection(result):
     timestamp = datetime.now(timezone.utc).isoformat()
 
     connection = get_connection()
 
     try:
-
-        cursor = connection.execute("""
+        query = """
             INSERT INTO detections (
                 timestamp,
                 status,
@@ -89,7 +114,9 @@ def save_detection(result):
                 reason
             )
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-        """, (
+        """
+
+        params = (
             timestamp,
             result["status"],
             result["attack_type"],
@@ -98,12 +125,23 @@ def save_detection(result):
             int(result["isolation_forest_anomaly"]),
             result["isolation_forest_anomaly_score"],
             result["reason"]
-        ))
+        )
+
+        if IS_POSTGRES:
+            cursor = execute(
+                connection,
+                query + " RETURNING id",
+                params
+            )
+            detection_id = cursor.fetchone()["id"]
+        else:
+            cursor = execute(connection, query, params)
+            detection_id = cursor.lastrowid
 
         connection.commit()
 
         return {
-            "id": cursor.lastrowid,
+            "id": detection_id,
             "timestamp": timestamp
         }
 
@@ -112,12 +150,10 @@ def save_detection(result):
 
 
 def get_alerts(limit=50):
-
     connection = get_connection()
 
     try:
-
-        rows = connection.execute("""
+        rows = execute(connection, """
             SELECT *
             FROM detections
             WHERE status != 'BENIGN'
@@ -132,22 +168,21 @@ def get_alerts(limit=50):
 
 
 def get_statistics():
-
     connection = get_connection()
 
     try:
+        total_row = execute(connection, """
+            SELECT COUNT(*) AS total
+            FROM detections
+        """).fetchone()
 
-        total = connection.execute("""
-            SELECT COUNT(*) FROM detections
-        """).fetchone()[0]
-
-        status_rows = connection.execute("""
+        status_rows = execute(connection, """
             SELECT status, COUNT(*) AS count
             FROM detections
             GROUP BY status
         """).fetchall()
 
-        attack_rows = connection.execute("""
+        attack_rows = execute(connection, """
             SELECT attack_type, COUNT(*) AS count
             FROM detections
             WHERE status = 'ATTACK_DETECTED'
@@ -161,7 +196,7 @@ def get_statistics():
         }
 
         return {
-            "total_records": total,
+            "total_records": total_row["total"],
             "attack_detected": status_counts.get(
                 "ATTACK_DETECTED", 0
             ),
@@ -178,3 +213,18 @@ def get_statistics():
 
     finally:
         connection.close()
+def check_database_connection():
+    connection = None
+
+    try:
+        connection = get_connection()
+        execute(connection, "SELECT 1")
+        return True
+
+    except Exception as error:
+        print(f"Database health check failed: {error}")
+        return False
+
+    finally:
+        if connection is not None:
+            connection.close()

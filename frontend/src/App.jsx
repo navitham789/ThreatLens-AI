@@ -2,8 +2,6 @@
 import { useEffect, useState } from 'react'
 import './App.css'
 
-// Local development uses localhost.
-// Deployment uses the VITE_API_URL environment variable.
 const API = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000'
 
 function App() {
@@ -13,6 +11,8 @@ function App() {
   const [health, setHealth] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [selectedAlert, setSelectedAlert] = useState(null)
+
   const [detectionResult, setDetectionResult] = useState(null)
   const [detectionError, setDetectionError] = useState('')
   const [detecting, setDetecting] = useState(false)
@@ -33,14 +33,16 @@ function App() {
         throw new Error('Backend API request failed.')
       }
 
-      const statsData = await statsResponse.json()
-      const alertsData = await alertsResponse.json()
-      const healthData = await healthResponse.json()
+      const [statsData, alertsData, healthData] = await Promise.all([
+        statsResponse.json(),
+        alertsResponse.json(),
+        healthResponse.json()
+      ])
 
       setStats(statsData)
       setAlerts(alertsData.alerts || [])
       setHealth(healthData)
-    } catch (err) {
+    } catch {
       setError('Unable to connect to ThreatLens AI backend.')
     } finally {
       setLoading(false)
@@ -55,19 +57,13 @@ function App() {
     try {
       const features = JSON.parse(trafficJson)
 
-      if (
-        !features ||
-        Array.isArray(features) ||
-        typeof features !== 'object'
-      ) {
+      if (!features || Array.isArray(features) || typeof features !== 'object') {
         throw new Error('Enter a valid JSON object containing network features.')
       }
 
       const response = await fetch(`${API}/predict`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ features })
       })
 
@@ -96,10 +92,20 @@ function App() {
 
   useEffect(() => {
     loadDashboard()
-
     const interval = setInterval(loadDashboard, 10000)
     return () => clearInterval(interval)
   }, [])
+
+  useEffect(() => {
+    if (!selectedAlert) return
+
+    function handleEscape(event) {
+      if (event.key === 'Escape') setSelectedAlert(null)
+    }
+
+    window.addEventListener('keydown', handleEscape)
+    return () => window.removeEventListener('keydown', handleEscape)
+  }, [selectedAlert])
 
   const navigation = [
     { name: 'Overview', icon: '◫' },
@@ -145,7 +151,9 @@ function App() {
               <p>{health?.healthy ? 'All systems operational' : 'Checking system...'}</p>
             </div>
           </div>
-          <p className="tagline">See Every Threat.<br />Secure Every Connection.</p>
+          <p className="tagline">
+            See Every Threat.<br />Secure Every Connection.
+          </p>
           <p className="version">THREATLENS AI · v1.0.0</p>
         </div>
       </aside>
@@ -215,7 +223,10 @@ function App() {
                             <strong>{value}</strong>
                           </div>
                           <div className="progress-track">
-                            <div className={`progress-fill ${color}`} style={{ width: `${percent}%` }} />
+                            <div
+                              className={`progress-fill ${color}`}
+                              style={{ width: `${percent}%` }}
+                            />
                           </div>
                         </div>
                       )
@@ -260,13 +271,13 @@ function App() {
                   <div className="panel-heading">
                     <div>
                       <h3>Recent Threat Alerts</h3>
-                      <p>Latest non-benign detections</p>
+                      <p>Latest non-benign detections. Select a row to investigate.</p>
                     </div>
                     <button className="text-button" onClick={() => setPage('Threat Alerts')}>
                       View all →
                     </button>
                   </div>
-                  <AlertTable alerts={alerts.slice(0, 5)} />
+                  <AlertTable alerts={alerts.slice(0, 5)} onSelect={setSelectedAlert} />
                 </div>
               </section>
             )}
@@ -276,12 +287,13 @@ function App() {
                 <div className="welcome-row">
                   <div>
                     <h2>Security Incidents</h2>
-                    <p>Threat records retrieved from the backend database.</p>
+                    <p>Select any incident to inspect its detection details.</p>
                   </div>
                   <span className="data-label">DATABASE RECORDS</span>
                 </div>
+
                 <div className="panel alerts-panel">
-                  <AlertTable alerts={alerts} />
+                  <AlertTable alerts={alerts} onSelect={setSelectedAlert} />
                 </div>
               </section>
             )}
@@ -311,9 +323,7 @@ function App() {
                     spellCheck={false}
                   />
 
-                  {detectionError && (
-                    <div className="error-banner">{detectionError}</div>
-                  )}
+                  {detectionError && <div className="error-banner">{detectionError}</div>}
 
                   <button
                     className="detect-button"
@@ -398,6 +408,13 @@ function App() {
           ThreatLens AI · See Every Threat. Secure Every Connection.
         </footer>
       </main>
+
+      {selectedAlert && (
+        <AlertDetails
+          alert={selectedAlert}
+          onClose={() => setSelectedAlert(null)}
+        />
+      )}
     </div>
   )
 }
@@ -412,7 +429,13 @@ function StatCard({ label, value, icon, color }) {
   )
 }
 
-function AlertTable({ alerts }) {
+function getStatusClass(status) {
+  if (status === 'ATTACK_DETECTED') return 'attack'
+  if (status === 'ANOMALY_REVIEW') return 'anomaly'
+  return 'benign'
+}
+
+function AlertTable({ alerts, onSelect }) {
   if (!alerts.length) {
     return <p className="empty-state">No threat alerts recorded yet.</p>
   }
@@ -427,24 +450,160 @@ function AlertTable({ alerts }) {
             <th>STATUS</th>
             <th>RF PROBABILITY</th>
             <th>TIMESTAMP</th>
+            <th>ACTION</th>
           </tr>
         </thead>
         <tbody>
           {alerts.map((alert) => (
-            <tr key={alert.id}>
+            <tr
+              key={alert.id}
+              className="alert-row"
+              onClick={() => onSelect(alert)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault()
+                  onSelect(alert)
+                }
+              }}
+              tabIndex={0}
+              role="button"
+              aria-label={`Investigate detection ${alert.id}`}
+            >
               <td>#{alert.id}</td>
-              <td className="attack-name">{alert.attack_type || 'Unknown'}</td>
-              <td><span className="alert-badge">{alert.status}</span></td>
+              <td className="attack-name">
+                {alert.attack_type || 'Unknown'}
+              </td>
+              <td>
+                <span className={`alert-badge ${getStatusClass(alert.status)}`}>
+                  {alert.status}
+                </span>
+              </td>
               <td>
                 {typeof alert.random_forest_attack_probability === 'number'
                   ? `${(alert.random_forest_attack_probability * 100).toFixed(1)}%`
                   : '—'}
               </td>
               <td>{new Date(alert.timestamp).toLocaleString()}</td>
+              <td>
+                <button
+                  className="investigate-button"
+                  onClick={(event) => {
+                    event.stopPropagation()
+                    onSelect(alert)
+                  }}
+                >
+                  Investigate →
+                </button>
+              </td>
             </tr>
           ))}
         </tbody>
       </table>
+    </div>
+  )
+}
+
+function AlertDetails({ alert, onClose }) {
+  const probability =
+    typeof alert.random_forest_attack_probability === 'number'
+      ? `${(alert.random_forest_attack_probability * 100).toFixed(2)}%`
+      : 'Not available'
+
+  const details = [
+    {
+      label: 'Random Forest Prediction',
+      value: alert.random_forest_prediction
+    },
+    {
+      label: 'Isolation Forest Anomaly',
+      value: alert.isolation_forest_anomaly
+    },
+    {
+      label: 'Isolation Forest Anomaly Score',
+      value: alert.isolation_forest_anomaly_score
+    },
+    {
+      label: 'Detection Reason',
+      value: alert.reason || alert.detection_reason
+    }
+  ].filter((item) => item.value !== undefined && item.value !== null)
+
+  return (
+    <div className="modal-backdrop" onClick={onClose}>
+      <section
+        className="alert-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="alert-modal-title"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <div className="modal-header">
+          <div>
+            <p className="modal-eyebrow">THREATLENS AI / INCIDENT INVESTIGATION</p>
+            <h2 id="alert-modal-title">Detection #{alert.id}</h2>
+          </div>
+          <button className="modal-close" onClick={onClose} aria-label="Close">
+            ×
+          </button>
+        </div>
+
+        <div className="modal-status">
+          <span className={`alert-badge ${getStatusClass(alert.status)}`}>
+            {alert.status}
+          </span>
+          <span className="modal-type">{alert.attack_type || 'Unknown'}</span>
+        </div>
+
+        <div className="detail-grid">
+          <DetailItem label="Detection ID" value={`#${alert.id}`} />
+          <DetailItem label="Attack Type" value={alert.attack_type || 'Unknown'} />
+          <DetailItem label="RF Attack Probability" value={probability} />
+          <DetailItem
+            label="Timestamp"
+            value={alert.timestamp ? new Date(alert.timestamp).toLocaleString() : 'Not available'}
+          />
+        </div>
+
+        <div className="modal-section">
+          <h3>Model Investigation</h3>
+
+          {details.length > 0 ? (
+            <div className="model-details">
+              {details.map((item) => (
+                <DetailItem key={item.label} label={item.label} value={item.value} />
+              ))}
+            </div>
+          ) : (
+            <p className="detail-unavailable">
+              Additional model details are not included in the current alerts API response.
+              The information above reflects the fields returned by the backend.
+            </p>
+          )}
+        </div>
+
+        <div className="modal-footer">
+          <p>
+            {alert.status === 'ATTACK_DETECTED'
+              ? 'A model classified this traffic as an attack.'
+              : alert.status === 'ANOMALY_REVIEW'
+                ? 'Unusual traffic detected. This requires further security review and is not a confirmed attack.'
+                : 'No threat was identified.'}
+          </p>
+          <button className="modal-done" onClick={onClose}>Close Investigation</button>
+        </div>
+      </section>
+    </div>
+  )
+}
+
+function DetailItem({ label, value }) {
+  const displayValue =
+    typeof value === 'boolean' ? (value ? 'Yes' : 'No') : String(value)
+
+  return (
+    <div className="detail-item">
+      <span>{label}</span>
+      <strong>{displayValue}</strong>
     </div>
   )
 }

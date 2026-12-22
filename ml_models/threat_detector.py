@@ -66,6 +66,19 @@ class ThreatDetector:
         print(f"Isolation threshold: {self.if_threshold:.8f}")
         print("ThreatLens AI detection engine ready!")
 
+    @property
+    def is_ready(self):
+        try:
+            return (
+                self.rf_model is not None
+                and self.if_model is not None
+                and self.label_encoder is not None
+                and len(self.feature_columns) == 70
+                and self.if_model.n_features_in_ == 70
+            )
+        except (AttributeError, TypeError):
+            return False
+
     def predict(self, traffic_data):
 
         if not isinstance(traffic_data, pd.DataFrame):
