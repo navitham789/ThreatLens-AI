@@ -150,11 +150,11 @@ function App() {
   }, [selectedAlert])
 
   const navigation = [
-    { name: 'Overview', icon: 'â—«' },
-    { name: 'Live Monitoring', icon: 'â—‰' },
-    { name: 'Threat Alerts', icon: 'âš ' },
-    { name: 'AI Detection', icon: 'âŒ' },
-    { name: 'Analytics', icon: 'â–¥' }
+    { name: 'Overview', icon: 'O' },
+    { name: 'Live Monitoring', icon: 'L' },
+    { name: 'Threat Alerts', icon: '!' },
+    { name: 'AI Detection', icon: 'AI' },
+    { name: 'Analytics', icon: 'A' }
   ]
 
   return (
@@ -197,7 +197,7 @@ function App() {
           <p className="tagline">
             See Every Threat.<br />Secure Every Connection.
           </p>
-          <p className="version">THREATLENS AI Â· v1.0.0</p>
+          <p className="version">THREATLENS AI | v1.0.0</p>
         </div>
       </aside>
 
@@ -214,7 +214,7 @@ function App() {
               {health?.healthy ? 'SYSTEM ONLINE' : 'CONNECTING'}
             </span>
             <button className="refresh-button" onClick={loadDashboard}>
-              â†» Refresh
+               Refresh
             </button>
           </div>
         </header>
@@ -236,10 +236,10 @@ function App() {
                 </div>
 
                 <div className="stats-grid">
-                  <StatCard label="TOTAL RECORDS" value={stats?.total_records ?? 0} icon="â–¤" color="blue" />
-                  <StatCard label="ATTACKS DETECTED" value={stats?.attack_detected ?? 0} icon="âš " color="red" />
-                  <StatCard label="ANOMALY REVIEWS" value={stats?.anomaly_review ?? 0} icon="âŒ" color="orange" />
-                  <StatCard label="BENIGN TRAFFIC" value={stats?.benign ?? 0} icon="âœ“" color="green" />
+                  <StatCard label="TOTAL RECORDS" value={stats?.total_records ?? 0} icon="#" color="blue" />
+                  <StatCard label="ATTACKS DETECTED" value={stats?.attack_detected ?? 0} icon="!" color="red" />
+                  <StatCard label="ANOMALY REVIEWS" value={stats?.anomaly_review ?? 0} icon="?" color="orange" />
+                  <StatCard label="BENIGN TRAFFIC" value={stats?.benign ?? 0} icon="+" color="green" />
                 </div>
 
                 <div className="content-grid">
@@ -317,7 +317,7 @@ function App() {
                       <p>Latest non-benign detections. Select a row to investigate.</p>
                     </div>
                     <button className="text-button" onClick={() => setPage('Threat Alerts')}>
-                      View all â†’
+                      View all 
                     </button>
                   </div>
                   <AlertTable alerts={alerts.slice(0, 5)} onSelect={setSelectedAlert} />
@@ -415,10 +415,10 @@ function App() {
                 </div>
 
                 <div className="stats-grid">
-                  <StatCard label="TOTAL RECORDS" value={stats?.total_records ?? 0} icon="â–¤" color="blue" />
-                  <StatCard label="ATTACKS" value={stats?.attack_detected ?? 0} icon="âš " color="red" />
-                  <StatCard label="ANOMALIES" value={stats?.anomaly_review ?? 0} icon="âŒ" color="orange" />
-                  <StatCard label="BENIGN" value={stats?.benign ?? 0} icon="âœ“" color="green" />
+                  <StatCard label="TOTAL RECORDS" value={stats?.total_records ?? 0} icon="#" color="blue" />
+                  <StatCard label="ATTACKS" value={stats?.attack_detected ?? 0} icon="!" color="red" />
+                  <StatCard label="ANOMALIES" value={stats?.anomaly_review ?? 0} icon="?" color="orange" />
+                  <StatCard label="BENIGN" value={stats?.benign ?? 0} icon="+" color="green" />
                 </div>
 
                 <div className="panel">
@@ -458,7 +458,7 @@ function App() {
         )}
 
         <footer className="footer">
-          ThreatLens AI Â· See Every Threat. Secure Every Connection.
+          ThreatLens AI  See Every Threat. Secure Every Connection.
         </footer>
       </main>
 
@@ -537,7 +537,7 @@ function AlertTable({ alerts, onSelect, liveIds }) {
               <td>
                 {typeof alert.random_forest_attack_probability === 'number'
                   ? `${(alert.random_forest_attack_probability * 100).toFixed(1)}%`
-                  : 'â€”'}
+                  : ''}
               </td>
               <td>{new Date(alert.timestamp).toLocaleString()}</td>
               <td>
@@ -548,7 +548,7 @@ function AlertTable({ alerts, onSelect, liveIds }) {
                     onSelect(alert)
                   }}
                 >
-                  Investigate â†’
+                  Investigate 
                 </button>
               </td>
             </tr>
@@ -599,7 +599,7 @@ function AlertDetails({ alert, onClose }) {
             <h2 id="alert-modal-title">Detection #{alert.id}</h2>
           </div>
           <button className="modal-close" onClick={onClose} aria-label="Close">
-            Ã—
+            
           </button>
         </div>
 
@@ -665,4 +665,5 @@ function DetailItem({ label, value }) {
 }
 
 export default App
+
 
