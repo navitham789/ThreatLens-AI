@@ -896,3 +896,65 @@ tbody tr:last-child td {
     grid-template-columns: 1fr;
   }
 }
+
+/* Live Monitoring */
+
+.capture-status {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.capture-status p {
+  margin-top: 7px;
+  color: #8197b1;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.capture-status.inactive {
+  border-color: #6b522c;
+}
+
+.capture-status.inactive .status-dot {
+  background: #efa94d;
+  box-shadow: none;
+}
+
+.capture-status.unknown .status-dot {
+  background: #71869f;
+  box-shadow: none;
+}
+
+.stats-grid.three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.metric-note {
+  display: block;
+  margin-top: 8px;
+  color: #8197b1;
+  font-size: 11px;
+}
+
+.live-tag {
+  margin-left: 8px;
+  padding: 3px 6px;
+  border-radius: 5px;
+  background: #123047;
+  color: #69c5ff;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+@media (max-width: 750px) {
+  .stats-grid.three {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .stats-grid.three {
+    grid-template-columns: 1fr;
+  }
+}

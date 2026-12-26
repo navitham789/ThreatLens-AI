@@ -1,8 +1,9 @@
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import './App.css'
+import LiveMonitoring from './LiveMonitoring.jsx'
 
-const API = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000'
+const API = (import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000').replace(/\/+$/, '')
 
 function App() {
   const [page, setPage] = useState('Overview')
@@ -18,15 +19,36 @@ function App() {
   const [detecting, setDetecting] = useState(false)
   const [trafficJson, setTrafficJson] = useState('')
 
-  async function loadDashboard() {
-    try {
-      setError('')
+  const [capture, setCapture] = useState(null)
+  const [updatedAt, setUpdatedAt] = useState(null)
+  const inFlight = useRef(false)
+  const latestRequest = useRef(0)
 
+  // Fetched on its own so a failure here never breaks the rest of the dashboard.
+  async function loadCapture(requestId) {
+    let data = null
+    try {
+      const response = await fetch(`${API}/capture/status`, {
+        signal: AbortSignal.timeout(10000)
+      })
+      if (response.ok) data = await response.json()
+    } catch {
+      // Shown as "Unknown" rather than keeping a stale status.
+    }
+    if (requestId === latestRequest.current) setCapture(data)
+  }
+
+  async function loadDashboard() {
+    const requestId = ++latestRequest.current
+    inFlight.current = true
+    const captureRequest = loadCapture(requestId)
+
+    try {
       const [statsResponse, alertsResponse, healthResponse] =
         await Promise.all([
-          fetch(`${API}/stats`),
-          fetch(`${API}/alerts`),
-          fetch(`${API}/health`)
+          fetch(`${API}/stats`, { signal: AbortSignal.timeout(60000) }),
+          fetch(`${API}/alerts`, { signal: AbortSignal.timeout(60000) }),
+          fetch(`${API}/health`, { signal: AbortSignal.timeout(60000) })
         ])
 
       if (!statsResponse.ok || !alertsResponse.ok || !healthResponse.ok) {
@@ -39,12 +61,20 @@ function App() {
         healthResponse.json()
       ])
 
+      if (requestId !== latestRequest.current) return
+
+      setError('')
+      setUpdatedAt(new Date())
       setStats(statsData)
       setAlerts(alertsData.alerts || [])
       setHealth(healthData)
     } catch {
-      setError('Unable to connect to ThreatLens AI backend.')
+      if (requestId !== latestRequest.current) return
+      setHealth(null)
+      setError('Unable to connect to ThreatLens AI backend. Any figures shown are from the last successful refresh.')
     } finally {
+      await captureRequest
+      if (requestId === latestRequest.current) inFlight.current = false
       setLoading(false)
     }
   }
@@ -92,7 +122,10 @@ function App() {
 
   useEffect(() => {
     loadDashboard()
-    const interval = setInterval(loadDashboard, 10000)
+    // Skip a tick while a slow request (e.g. a cold start) is still running.
+    const interval = setInterval(() => {
+      if (!inFlight.current) loadDashboard()
+    }, 5000)
     return () => clearInterval(interval)
   }, [])
 
@@ -109,6 +142,7 @@ function App() {
 
   const navigation = [
     { name: 'Overview', icon: '◫' },
+    { name: 'Live Monitoring', icon: '◉' },
     { name: 'Threat Alerts', icon: '⚠' },
     { name: 'AI Detection', icon: '⌁' },
     { name: 'Analytics', icon: '▥' }
@@ -282,6 +316,16 @@ function App() {
               </section>
             )}
 
+            {page === 'Live Monitoring' && (
+              <LiveMonitoring capture={capture} updatedAt={updatedAt}>
+                <AlertTable
+                  alerts={alerts.slice(0, 10)}
+                  onSelect={setSelectedAlert}
+                  liveIds={capture?.session?.recent_detection_ids}
+                />
+              </LiveMonitoring>
+            )}
+
             {page === 'Threat Alerts' && (
               <section className="dashboard-page">
                 <div className="welcome-row">
@@ -435,7 +479,7 @@ function getStatusClass(status) {
   return 'benign'
 }
 
-function AlertTable({ alerts, onSelect }) {
+function AlertTable({ alerts, onSelect, liveIds }) {
   if (!alerts.length) {
     return <p className="empty-state">No threat alerts recorded yet.</p>
   }
@@ -469,7 +513,10 @@ function AlertTable({ alerts, onSelect }) {
               role="button"
               aria-label={`Investigate detection ${alert.id}`}
             >
-              <td>#{alert.id}</td>
+              <td>
+                #{alert.id}
+                {liveIds?.includes(alert.id) && <span className="live-tag">Live</span>}
+              </td>
               <td className="attack-name">
                 {alert.attack_type || 'Unknown'}
               </td>
